@@ -2535,17 +2535,10 @@ func (b *LocalBackend) sysPolicyChangedForSession(sess *watchSession) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
-<<<<<<< HEAD
-	if sess.suspended {
-		return
-	}
-	snapshot, err := b.polc.GetPolicySnapshot("")
-=======
 	if sess.suspended || b.notifyWatchers[sess.sessionID] != sess {
 		return
 	}
 	snapshot, err := b.polc.GetPolicySnapshot(sess.policyUID)
->>>>>>> v1.106.3
 	if err != nil || snapshot == nil {
 		return
 	}
@@ -4149,19 +4142,13 @@ func (b *LocalBackend) buildInitialNotifyLocked(sb *ipnstate.StatusBuilder, sess
 		if err != nil {
 			b.logf("syspolicy: GetPolicySnapshot(%q): %v", sess.policyUID, err)
 		}
-<<<<<<< HEAD
-=======
 		sess.policy = ini.Policy
->>>>>>> v1.106.3
 	}
 	if mask&ipn.NotifyPeerWireGuardState != 0 {
 		ini.PeerState = maps.Clone(b.peerWGState)
 	}
-<<<<<<< HEAD
-=======
 
 	b.mutateNotifyForSessionLocked(sess, ini)
->>>>>>> v1.106.3
 	return ini
 }
 
@@ -4411,42 +4398,6 @@ func (b *LocalBackend) sendToLocked(n ipn.Notify, recipient notificationTarget) 
 			continue
 		}
 		nForSess := b.notifyForSessionLocked(sess, &n)
-<<<<<<< HEAD
-		select {
-		case sess.ch <- nForSess:
-		default:
-			switch {
-			case sess.mask&ipn.NotifyInProcessNoDisconnect != 0:
-				metricWatchIPNBusBehindBlocked.Add(1)
-				select {
-				case sess.ch <- nForSess:
-				case <-sess.ctx.Done():
-				}
-			case sess.mask&ipn.NotifySuspendWhenBehind != 0:
-				metricWatchIPNBusBehindSuspended.Add(1)
-				b.logf("IPN bus watcher %s fell behind; suspending it", sess.sessionID)
-				b.suspendLaggingWatchSessionLocked(sess)
-			default:
-				metricWatchIPNBusBehindClosed.Add(1)
-				b.logf("IPN bus watcher %s fell behind; closing the watch", sess.sessionID)
-				b.closeLaggingWatchSessionLocked(sess)
-			}
-		}
-	}
-}
-
-// drainWatchSessionLocked drops everything queued for sess. Nothing else
-// can enqueue while b.mu is held, so the caller can then enqueue one
-// notification without blocking.
-//
-// b.mu must be held.
-func drainWatchSessionLocked(sess *watchSession) {
-	for {
-		select {
-		case <-sess.ch:
-		default:
-			return
-=======
 		b.sendToWatchSessionLocked(sess, nForSess)
 	}
 }
@@ -4474,7 +4425,6 @@ func (b *LocalBackend) sendToWatchSessionLocked(sess *watchSession, n *ipn.Notif
 			metricWatchIPNBusBehindClosed.Add(1)
 			b.logf("IPN bus watcher %s fell behind; closing the watch", sess.sessionID)
 			b.closeLaggingWatchSessionLocked(sess)
->>>>>>> v1.106.3
 		}
 	}
 }

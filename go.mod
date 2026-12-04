@@ -554,7 +554,7 @@ require (
 	sigs.k8s.io/structured-merge-diff/v6 v6.4.2 // indirect
 )
 
-replace github.com/tailscale/wireguard-go => github.com/nuclearkev/wireguard-go v0.0.0-20261111010012-0df52e23123e
+replace github.com/tailscale/wireguard-go => github.com/nuclearkev/wireguard-go v0.0.0-20261204004648-e62e8e960627
 
 replace github.com/tailscale/peercred => github.com/nuclearkev/peercred v0.0.0-20260422153448-b7b00efe5151
 
