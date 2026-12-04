@@ -948,6 +948,19 @@ func (ss *sshSession) cancelWithTermination(err SSHTerminationError) {
 	ss.cancelCtx(err)
 }
 
+// cancelWithTermination registers monitor termination before canceling ss.ctx.
+// It waits for any in-flight monitor exec to register its child.
+func (ss *sshSession) cancelWithTermination(err SSHTerminationError) {
+	ss.monitorLaunchMu.Lock()
+	defer ss.monitorLaunchMu.Unlock()
+	if ss.ctx.Err() != nil {
+		// Preserve the existing cancellation's termination policy.
+		return
+	}
+	ss.hangupMonitorProcess(true)
+	ss.cancelCtx(err)
+}
+
 // forwardedEnvChildFD is the fd the incubator child reads the forwarded environment from, sent via
 // --env-fd. It must match the payload file's index in launchProcess's ExtraFiles (fd = 3 + index).
 // const forwardedEnvChildFD = 3
